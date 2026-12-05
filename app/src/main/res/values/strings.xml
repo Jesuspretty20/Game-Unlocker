@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Game Unlocker V15.1</string>
-    <string name="xposed_description">Experimental device profiles for Free Fire, Free Fire MAX and other supported games</string>
+    <string name="app_name">Game Unlocker V16</string>
+    <string name="xposed_description">Modern Xposed API 102: experimental device profiles for Free Fire, Free Fire MAX and other supported games</string>
     <string-array name="scope">
         <item>com.dts.freefireth</item>
         <item>com.dts.freefiremax</item>
