@@ -13,8 +13,8 @@ android {
         applicationId "io.github.rushiranpise.gameunlocker"
         minSdk 28
         targetSdk = 37
-        versionCode 16
-        versionName "15.1.0"
+        versionCode 17
+        versionName "16.0.0"
     }
     buildTypes {
         release {
@@ -28,5 +28,5 @@ android {
     }
 }
 dependencies {
-    compileOnly 'de.robv.android.xposed:api:82'
+    compileOnly 'io.github.libxposed:api:102.0.0'
 }
