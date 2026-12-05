@@ -2,17 +2,36 @@ package io.github.rushiranpise.gameunlocker;
 
 import android.os.Build;
 import java.lang.reflect.Field;
-import de.robv.android.xposed.IXposedHookLoadPackage;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import android.util.Log;
+import io.github.libxposed.api.XposedModule;
 
-public final class GAMEUNLOCKER implements IXposedHookLoadPackage {
+public final class GAMEUNLOCKER extends XposedModule {
+    private static final String TAG = "GameUnlockerV16";
+    private boolean systemServer;
+
     @Override
-    public void handleLoadPackage(XC_LoadPackage.LoadPackageParam param) {
-        if (param == null || param.packageName == null) return;
+    public void onModuleLoaded(ModuleLoadedParam param) {
+        systemServer = param.isSystemServer();
+    }
+
+    @Override
+    public void onSystemServerStarting(SystemServerStartingParam param) {
+        // Deliberately do not modify system-wide properties.
+        Log.i(TAG, "System framework scope loaded; no global changes applied");
+    }
+
+    @Override
+    public void onPackageLoaded(PackageLoadedParam param) {
+        if (systemServer || param == null || !param.isFirstPackage()) return;
+        if (Build.VERSION.SDK_INT >= 37 && param.getApplicationInfo().targetSdkVersion >= 37) {
+            Log.i(TAG, "Skipping unsupported static-final writes on Android 17: " + param.getPackageName());
+            return;
+        }
+        String packageName = param.getPackageName();
+        if (packageName == null) return;
         boolean applied;
         // Only packages with an original, explicit game profile are supported.
-        switch (param.packageName) {
+        switch (packageName) {
             case "com.dts.freefiremax":
             case "com.dts.freefireth":
             case "com.mobile.legends":
@@ -83,32 +102,46 @@ public final class GAMEUNLOCKER implements IXposedHookLoadPackage {
             default:
                 return;
         }
-        XposedBridge.log("Game Unlocker V15.1: " + param.packageName
+        Log.i(TAG, packageName
                 + (applied ? " profile applied" : " profile incomplete"));
     }
 
     private static boolean applyProfile(String... properties) {
-        boolean applied = true;
-        for (int i = 0; i < properties.length; i += 2) {
-            if (!setProperty(properties[i], properties[i + 1])) applied = false;
-        }
-        return applied;
-    }
-
-    private static boolean setProperty(String key, String value) {
+        int count = properties.length / 2;
+        Field[] fields = new Field[count];
+        Object[] original = new Object[count];
+        int written = 0;
         try {
-            Field field = Build.class.getDeclaredField(key);
-            field.setAccessible(true);
-            try {
-                field.set(null, value);
-                return value.equals(field.get(null));
-            } finally {
-                field.setAccessible(false);
+            for (int i = 0; i < count; i++) {
+                fields[i] = Build.class.getDeclaredField(properties[i * 2]);
+                fields[i].setAccessible(true);
+                original[i] = fields[i].get(null);
             }
+            for (int i = 0; i < count; i++) {
+                fields[i].set(null, properties[i * 2 + 1]);
+                written++;
+                if (!properties[i * 2 + 1].equals(fields[i].get(null))) {
+                    throw new IllegalStateException("Profile verification failed");
+                }
+            }
+            return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            XposedBridge.log("Game Unlocker V15.1: " + key + " unavailable: "
-                    + e.getClass().getSimpleName());
+            Log.w(TAG, "Profile unavailable; restoring previous values", e);
+            for (int i = written - 1; i >= 0; i--) {
+                try {
+                    fields[i].set(null, original[i]);
+                } catch (ReflectiveOperationException | RuntimeException rollbackError) {
+                    Log.w(TAG, "Could not restore " + fields[i].getName(), rollbackError);
+                }
+            }
             return false;
+        } finally {
+            for (Field field : fields) {
+                if (field != null) {
+                    try { field.setAccessible(false); }
+                    catch (RuntimeException ignored) { }
+                }
+            }
         }
     }
 }
