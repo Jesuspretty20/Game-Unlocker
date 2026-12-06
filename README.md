@@ -1,4 +1,18 @@
 # Game-Unlocker
+
+## Versiones de este repositorio (Jesuspretty20)
+
+| Versión | Rama | Compilación |
+|---|---|---|
+| V16 (API de módulo 102) | [v16-modern](https://github.com/Jesuspretty20/Game-Unlocker/tree/v16-modern) | [APK compilado](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47547296565/artifacts/15944531699) · [Resultado](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47547296565) |
+| V15.1 | [v15-android17](https://github.com/Jesuspretty20/Game-Unlocker/tree/v15-android17) | [Resultado](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47547023068) |
+| V7 histórica | [main](https://github.com/Jesuspretty20/Game-Unlocker/tree/main) | Código original |
+
+Las ramas V15.1 y V16 configuran SDK 37. La compilación V16 fue exitosa el 5 de diciembre de 2026; el artefacto vence el 5 de marzo de 2027. No equivale a pruebas de ejecución en un teléfono ni garantiza más FPS. El código original, licencia y atribuciones se conservan.
+
+[Compilaciones y descargas](https://github.com/Jesuspretty20/Game-Unlocker/actions) · [Ramas](https://github.com/Jesuspretty20/Game-Unlocker/branches)
+
+
 ## Unlock higher FPS in games
 Spoof your device as different model for specific games to unlock higher FPS
 
