@@ -2,24 +2,24 @@
 
 # GAME-UNLOCKER
 
-**Android · V16 · SDK 37 · API 102**
+**Android · V16.1 · SDK 37 · API 102 · 2026**
 
-[**↓ Descargar APK V16**](https://github.com/Jesuspretty20/Game-Unlocker/releases/download/v16-android17-api102/Game-Unlocker-V16-Android17-API102.apk)
+[**↓ Descargar APK V16.1**](https://github.com/Jesuspretty20/Game-Unlocker/releases/download/v16.1-android17-api102/Game-Unlocker-V16.1-Android17-API102.apk)
 
-[Release](https://github.com/Jesuspretty20/Game-Unlocker/releases/tag/v16-android17-api102) · [Código V16](https://github.com/Jesuspretty20/Game-Unlocker/tree/v16-modern) · [REDCORE GFX](https://github.com/Jesuspretty20/-REDCORE-GFX)
+[Release](https://github.com/Jesuspretty20/Game-Unlocker/releases/tag/v16.1-android17-api102) · [Código](https://github.com/Jesuspretty20/Game-Unlocker/tree/v16-modern)
 
 </div>
 
-## Versión actual
+## Revisión de mantenimiento
 
-| APK | Compilación | Pruebas de ejecución |
-|:--|:--|:--|
-| V16 | [Exitosa](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47547296565) | Pendientes en dispositivo |
+Compilación, lint, firma, metadatos y ocho casos de validación en JVM superados. Se preservaron los perfiles de juegos y el mecanismo original. Se añadió control defensivo de metadatos y se incluyó el aviso MIT original en el APK.
 
-La versión V16 utiliza la API de módulo 102. Requiere un entorno de módulos compatible; no garantiza FPS adicionales. La modificación de información del dispositivo puede incumplir las condiciones de algunos juegos.
+[Comprobación exitosa](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47676613672).
+
+**Pendiente:** ejecución en Android y framework compatible; no garantiza más FPS. El certificado de depuración es distinto al de V16, por lo que Android puede rechazar una actualización directa. Respalda los ajustes antes de valorar una reinstalación.
 
 ## Documentación
 
-[Historial y documentación original](docs/HISTORIAL.md) · [Licencia MIT](LICENSE)
+[Historial y documentación original](docs/HISTORIAL.md) · [Licencia MIT](LICENSE) · [V16 anterior](https://github.com/Jesuspretty20/Game-Unlocker/releases/tag/v16-android17-api102).
 
-Las versiones anteriores y sus atribuciones permanecen conservadas.
+Autoría original: Rushi Ranpise (2023). Revisión local no oficial de 2026.
