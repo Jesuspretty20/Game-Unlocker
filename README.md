@@ -4,7 +4,7 @@
 
 | Versión | Rama | Compilación |
 |---|---|---|
-| V16 (API de módulo 102) | [v16-modern](https://github.com/Jesuspretty20/Game-Unlocker/tree/v16-modern) | [APK compilado](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47547296565/artifacts/15944531699) · [Resultado](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47547296565) |
+| V16 (API de módulo 102) | [v16-modern](https://github.com/Jesuspretty20/Game-Unlocker/tree/v16-modern) | [APK en Releases](https://github.com/Jesuspretty20/Game-Unlocker/releases/tag/v16-android17-api102) · [Resultado](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47547296565) |
 | V15.1 | [v15-android17](https://github.com/Jesuspretty20/Game-Unlocker/tree/v15-android17) | [Resultado](https://github.com/Jesuspretty20/Game-Unlocker/actions/runs/47547023068) |
 | V7 histórica | [main](https://github.com/Jesuspretty20/Game-Unlocker/tree/main) | Código original |
 
