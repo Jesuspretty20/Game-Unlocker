@@ -1,0 +1,39 @@
+name: Archivar APK verificado en Releases
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/preserve-verified-apk.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: preserve-verified-apk
+  cancel-in-progress: false
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Recuperar APK de la compilación exitosa
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/verified-apk"
+          gh run download 47547296565 --name 'Game-Unlocker-V16-Android17-API102' --dir "$RUNNER_TEMP/verified-apk"
+          mapfile -t files < <(find "$RUNNER_TEMP/verified-apk" -type f -name '*.apk')
+          test "${#files[@]}" -eq 1
+          mkdir -p "$RUNNER_TEMP/release"
+          cp "${files[0]}" "$RUNNER_TEMP/release/Game-Unlocker-V16-Android17-API102.apk"
+          cd "$RUNNER_TEMP/release"
+          unzip -tq 'Game-Unlocker-V16-Android17-API102.apk'
+          sha256sum 'Game-Unlocker-V16-Android17-API102.apk' > SHA256SUMS.txt
+          if gh release view 'v16-android17-api102' >/dev/null 2>&1; then
+            echo 'La release ya existe; no se sobrescribe.'
+          else
+            gh release create 'v16-android17-api102' 'Game-Unlocker-V16-Android17-API102.apk' SHA256SUMS.txt --target '7a1dcc7113204fd332b0eade3f73fde4b57c1828' --title 'Game-Unlocker V16 API 102' --notes 'APK recuperado de GitHub Actions (run 47547296565). Compilación exitosa; pruebas en dispositivo pendientes.' --prerelease
+          fi
