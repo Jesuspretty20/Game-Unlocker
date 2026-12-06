@@ -1,11 +1,11 @@
-name: Game Unlocker V16 Modern
+name: Game Unlocker V16.1 Maintenance
 on:
   push:
     branches: [v16-modern]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -25,17 +25,19 @@ jobs:
         run: |
           sdkmanager --install "platforms;android-37.0" "build-tools;36.0.0"
           test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+      - name: Test defensive callback with JVM stubs
+        run: python3 tests/test_callback_guards.py
       - name: Compile and lint
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - name: Verify APK signature
         run: |
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Game-Unlocker-V16-Android17-API102.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Game-Unlocker-V16.1-Android17-API102.apk
       - name: Verify modern module metadata
         run: |
           python3 - <<'PY'
           import zipfile
-          with zipfile.ZipFile('Game-Unlocker-V16-Android17-API102.apk') as apk:
+          with zipfile.ZipFile('Game-Unlocker-V16.1-Android17-API102.apk') as apk:
               prefix = 'META-INF/xposed/'
               assert prefix + 'java_init.list' in apk.namelist()
               assert 'minApiVersion=102' in apk.read(prefix + 'module.prop').decode()
@@ -43,9 +45,21 @@ jobs:
               assert len(set(scope)) == 50
               assert {'system', 'com.dts.freefireth', 'com.dts.freefiremax'} <= set(scope)
               assert 'assets/xposed_init' not in apk.namelist()
+              assert 'assets/OPEN_SOURCE_LICENSE.txt' in apk.namelist()
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Game-Unlocker-V16-Android17-API102
-          path: Game-Unlocker-V16-Android17-API102.apk
+          name: Game-Unlocker-V16.1-Android17-API102
+          path: Game-Unlocker-V16.1-Android17-API102.apk
           if-no-files-found: error
+      - name: Publish verified maintenance candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum Game-Unlocker-V16.1-Android17-API102.apk > SHA256SUMS.txt
+          if gh release view v16.1-android17-api102 >/dev/null 2>&1; then
+            echo 'Existing candidate; no overwrite.'
+          else
+            gh release create v16.1-android17-api102 --target "$GITHUB_SHA" --title 'Game-Unlocker V16.1 · Maintenance 2026' --notes 'Preserves game profiles and API 102. Defensive callback and original MIT license included. JVM stub tests, compile, lint and APK signature checked. Real Android/framework testing pending.' --prerelease Game-Unlocker-V16.1-Android17-API102.apk SHA256SUMS.txt LICENSE
+          fi

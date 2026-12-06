@@ -22,13 +22,23 @@ public final class GAMEUNLOCKER extends XposedModule {
 
     @Override
     public void onPackageLoaded(PackageLoadedParam param) {
-        if (systemServer || param == null || !param.isFirstPackage()) return;
-        if (Build.VERSION.SDK_INT >= 37 && param.getApplicationInfo().targetSdkVersion >= 37) {
-            Log.i(TAG, "Skipping unsupported static-final writes on Android 17: " + param.getPackageName());
+        if (systemServer || param == null) return;
+        final String packageName;
+        try {
+            if (!param.isFirstPackage()) return;
+            packageName = param.getPackageName();
+            if (packageName == null || packageName.isEmpty()) return;
+            if (Build.VERSION.SDK_INT >= 37) {
+                android.content.pm.ApplicationInfo info = param.getApplicationInfo();
+                if (info == null || info.targetSdkVersion >= 37) {
+                    Log.i(TAG, "Skipping unsupported or unknown app metadata: " + packageName);
+                    return;
+                }
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Package metadata unavailable; no changes applied", e);
             return;
         }
-        String packageName = param.getPackageName();
-        if (packageName == null) return;
         boolean applied;
         // Only packages with an original, explicit game profile are supported.
         switch (packageName) {
